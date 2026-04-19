@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yatra AI — India's Premium AI Travel Planner</title>
+<meta name="description" content="Plan perfect Indian trips with AI-powered itineraries, live weather, hotel recommendations and maps.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<!-- ===== LOADER ===== -->
+<div class="loader-overlay" id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text" id="loader-text">Crafting your perfect trip...</div>
+  <div class="loader-sub" id="loader-sub">Powered by Groq AI</div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="nav-logo">✈️</div>
+    <span class="nav-title">Yatra AI</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#hero" class="active">Home</a></li>
+    <li><a href="#destinations">Destinations</a></li>
+    <li><a href="#planner-section">Plan Trip</a></li>
+    <li><a href="#results-section">My Trip</a></li>
+  </ul>
+  <button class="btn btn-gold" style="padding:0.5rem 1.25rem;font-size:0.85rem" onclick="document.getElementById('planner-section').scrollIntoView({behavior:'smooth'})">
+    Plan Now →
+  </button>
+</nav>
+
+
+<!-- ===== BACKEND STATUS BAR ===== -->
+<div style="background:rgba(10,14,26,0.9);border-bottom:1px solid rgba(255,255,255,0.06);padding:0.4rem 2rem;text-align:center;position:fixed;top:65px;left:0;right:0;z-index:999" id="backend-status">
+  <span style="color:var(--text-muted);font-size:0.82rem">Checking backend...</span>
+</div>
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero" style="padding-top:7rem">
+  <div class="hero-bg-img"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🤖 Powered by Groq Llama 3 · 70B</div>
+    <h1>Explore <span>Incredible</span><br>India with AI</h1>
+    <p>Get hyper-personalised itineraries, live weather, hotel picks, and interactive maps — all in seconds. Your perfect Indian adventure starts here.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-gold" onclick="document.getElementById('planner-section').scrollIntoView({behavior:'smooth'})">
+        ✈️ Plan My Trip
+      </button>
+      <button class="btn btn-outline" onclick="document.getElementById('destinations').scrollIntoView({behavior:'smooth'})">
+        🗺️ Explore Destinations
+      </button>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-bar" style="margin-top:3rem">
+      <div class="stat-item">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Destinations</div>
+      </div>
+      <div class="stat-item" style="border-left:1px solid rgba(255,255,255,0.1);border-right:1px solid rgba(255,255,255,0.1);padding:0 2rem">
+        <div class="stat-num">AI</div>
+        <div class="stat-label">Powered Plans</div>
+      </div>
+      <div class="stat-item" style="border-right:1px solid rgba(255,255,255,0.1);padding:0 2rem">
+        <div class="stat-num">Live</div>
+        <div class="stat-label">Weather Data</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">Free</div>
+        <div class="stat-label">Forever</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DESTINATIONS ===== -->
+<section id="destinations">
+  <div class="container">
+    <div class="section-label">Popular Picks</div>
+    <h2 class="section-title">Discover <span>India's</span> Best</h2>
+    <p class="section-sub">Click any destination to instantly fill the planner. From snow-capped peaks to sun-kissed shores.</p>
+    <div class="dest-grid" id="dest-grid">
+      <!-- Loaded by JS -->
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted)">
+        Loading destinations...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PLANNER ===== -->
+<section id="planner-section" style="padding-top:4rem">
+  <div class="container">
+    <div class="planner-wrap">
+      <div style="margin-bottom:2rem">
+        <div class="section-label">AI Trip Planner</div>
+        <h2 class="section-title">Build Your <span>Dream Trip</span></h2>
+        <p class="section-sub">Fill the details below and let Groq AI generate a detailed multi-day itinerary instantly.</p>
+      </div>
+
+      <div class="planner-form">
+        <!-- Row 1: From & To -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">🏠 Traveling From</label>
+            <input class="form-input" id="from-city" type="text" placeholder="Mumbai, Delhi, Bangalore...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📍 Destination</label>
+            <input class="form-input" id="destination" type="text" placeholder="Manali, Goa, Jaipur...">
+          </div>
+        </div>
+
+        <!-- Row 2: Dates -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">📅 Start Date</label>
+            <input class="form-input" id="start-date" type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📅 End Date</label>
+            <input class="form-input" id="end-date" type="date">
+          </div>
+        </div>
+
+        <!-- Row 3: Budget, Travelers, Activities -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">💰 Budget (per person)</label>
+            <select class="form-select" id="budget">
+              <option value="">Select budget range</option>
+              <option value="under-10000">Under ₹10,000</option>
+              <option value="10000-20000">₹10,000 – ₹20,000</option>
+              <option value="20000-50000">₹20,000 – ₹50,000</option>
+              <option value="50000-100000">₹50,000 – ₹1,00,000</option>
+              <option value="above-100000">Above ₹1,00,000</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">👥 Travelers</label>
+            <div class="traveler-counter">
+              <button class="traveler-btn" onclick="changeTravelers(-1)">−</button>
+              <span class="traveler-num" id="traveler-count">1</span>
+              <button class="traveler-btn" onclick="changeTravelers(1)">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🎯 Activities</label>
+            <input class="form-input" id="activities" type="text" placeholder="trekking, food, temples, adventure...">
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <button class="btn btn-gold" onclick="generateTrip()" style="flex:1;min-width:200px;justify-content:center">
+            🤖 Generate AI Trip Plan
+          </button>
+          <button class="btn btn-outline" onclick="clearForm()" style="padding:0.875rem 1.5rem">
+            🗑️ Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULTS ===== -->
+<section id="results-section" style="display:none;padding-top:2rem">
+  <div class="container">
+
+    <!-- Trip Header -->
+    <div class="trip-header" id="trip-header-content">
+      <!-- Filled by JS -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="shareTrip()" style="font-size:0.85rem;padding:0.6rem 1.2rem">
+        📤 Share Trip
+      </button>
+      <button class="btn btn-outline" onclick="printTrip()" style="font-size:0.85rem;padding:0.6rem 1.2rem">
+        🖨️ Print / PDF
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="result-tabs">
+      <button class="tab-btn active" data-tab="itinerary" onclick="switchTab('itinerary')">📋 Itinerary</button>
+      <button class="tab-btn" data-tab="budget" onclick="switchTab('budget')">💰 Budget</button>
+      <button class="tab-btn" data-tab="hotels" onclick="switchTab('hotels')">🏨 Hotels</button>
+      <button class="tab-btn" data-tab="weather" onclick="switchTab('weather')">🌤️ Weather</button>
+      <button class="tab-btn" data-tab="map" onclick="switchTab('map')">🗺️ Map & Places</button>
+      <button class="tab-btn" data-tab="food" onclick="switchTab('food')">🍽️ Restaurants</button>
+      <button class="tab-btn" data-tab="tips" onclick="switchTab('tips')">💡 Tips</button>
+    </div>
+
+    <!-- Tab: Itinerary -->
+    <div class="tab-content active" id="tab-itinerary">
+      <div id="itinerary-content"><!-- JS --></div>
+    </div>
+
+    <!-- Tab: Budget -->
+    <div class="tab-content" id="tab-budget">
+      <div id="budget-content"><!-- JS --></div>
+    </div>
+
+    <!-- Tab: Hotels -->
+    <div class="tab-content" id="tab-hotels">
+      <div id="hotels-content">
+        <div style="color:var(--text-muted);padding:2rem;text-align:center">Loading hotels...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Weather -->
+    <div class="tab-content" id="tab-weather">
+      <div id="weather-content">
+        <div style="color:var(--text-muted);padding:2rem;text-align:center">Loading weather data...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Map -->
+    <div class="tab-content" id="tab-map">
+      <div id="map-container" style="height:450px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#1a1e2e;display:flex;align-items:center;justify-content:center;color:var(--text-muted)">
+        Loading map...
+      </div>
+      <div style="margin-top:1.5rem">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:0.5rem">Must-Visit Places</h3>
+        <div class="places-list" id="places-list"><!-- JS --></div>
+      </div>
+    </div>
+
+    <!-- Tab: Restaurants -->
+    <div class="tab-content" id="tab-food">
+      <div id="restaurants-content"><!-- JS --></div>
+    </div>
+
+    <!-- Tab: Tips -->
+    <div class="tab-content" id="tab-tips">
+      <div id="tips-content"><!-- JS --></div>
+      <div style="margin-top:2rem">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:0.75rem">🚨 Emergency Contacts</h3>
+        <div id="emergency-content"><!-- JS --></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section style="padding:4rem 2rem">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div class="section-label">Why Yatra AI?</div>
+      <h2 class="section-title">Everything You Need to <span>Travel Smart</span></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem" id="features-grid">
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);margin-bottom:0.5rem">✈️ Yatra AI</div>
+  <div>India's Premium AI Travel Planner · Powered by Groq Llama 3 · Made with ❤️ for Bharat</div>
+  <div style="margin-top:0.5rem;font-size:0.75rem;color:rgba(240,237,232,0.25)">© 2026 Yatra AI · All rights reserved</div>
+</footer>
+
+<!-- ===== CHATBOT ===== -->
+<div class="chat-section">
+  <div class="chat-window" id="chat-window">
+    <div class="chat-head">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-title">Yatra AI Assistant</div>
+        <div class="chat-status">● Online · Groq Powered</div>
+      </div>
+      <button onclick="toggleChat()" style="margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg msg-bot">Namaste! 🙏 I'm Yatra AI. Ask me anything about Indian travel — destinations, tips, food, culture or your trip plan!</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Ask about any destination..." type="text">
+      <button class="chat-send" onclick="sendChat()">→</button>
+    </div>
+  </div>
+  <button class="chat-fab" onclick="toggleChat()" title="Chat with Yatra AI">🤖</button>
+</div>
+
+
+<!-- ===== SETUP MODAL ===== -->
+<div id="setup-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:10000;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#0F1628;border:1px solid rgba(212,168,83,0.3);border-radius:24px;padding:2.5rem;max-width:520px;width:100%;position:relative">
+    <button onclick="closeSetupModal()" style="position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem">✕</button>
+    <div style="font-size:2.5rem;margin-bottom:1rem">🚀</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:0.5rem;color:#D4A853">Start the Backend Server</h2>
+    <p style="color:rgba(240,237,232,0.6);font-size:0.9rem;margin-bottom:1.5rem;line-height:1.6">
+      Yatra AI needs a Flask backend to generate trip plans. Follow these steps:
+    </p>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem">
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem">
+        <div style="font-size:0.75rem;color:#D4A853;font-weight:600;margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.08em">Step 1 — Install dependencies</div>
+        <code style="font-size:0.82rem;color:#4ECDC4;font-family:'Space Mono',monospace;background:rgba(0,0,0,0.3);padding:0.5rem 0.75rem;border-radius:8px;display:block">cd backend<br>pip install -r requirements.txt</code>
+      </div>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem">
+        <div style="font-size:0.75rem;color:#D4A853;font-weight:600;margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.08em">Step 2 — Start the server</div>
+        <code style="font-size:0.82rem;color:#4ECDC4;font-family:'Space Mono',monospace;background:rgba(0,0,0,0.3);padding:0.5rem 0.75rem;border-radius:8px;display:block">python app.py</code>
+      </div>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem">
+        <div style="font-size:0.75rem;color:#D4A853;font-weight:600;margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.08em">Step 3 — Open this page</div>
+        <div style="font-size:0.82rem;color:rgba(240,237,232,0.6)">Open <code style="color:#4ECDC4">frontend/index.html</code> in browser. The green dot will appear when connected!</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem">
+        <div style="font-size:0.75rem;color:#2ECC71;font-weight:600;margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.08em">OR — One click start</div>
+        <div style="font-size:0.82rem;color:rgba(240,237,232,0.6)">Windows: Double-click <code style="color:#4ECDC4">start.bat</code> &nbsp;|&nbsp; Mac/Linux: Run <code style="color:#4ECDC4">./start.sh</code></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem">
+      <button onclick="checkBackend().then(updateBackendStatus);closeSetupModal();" style="flex:1;padding:0.75rem;background:linear-gradient(135deg,#F0C878,#D4A853);color:#1a0f00;border:none;border-radius:50px;font-weight:600;cursor:pointer;font-family:inherit;font-size:0.9rem">
+        🔄 Retry Connection
+      </button>
+      <button onclick="closeSetupModal()" style="padding:0.75rem 1.5rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(240,237,232,0.7);border-radius:50px;cursor:pointer;font-family:inherit;font-size:0.9rem">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
